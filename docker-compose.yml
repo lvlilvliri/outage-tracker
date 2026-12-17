@@ -7,6 +7,9 @@ services:
       - "3000:3000"
     depends_on:
       - api
+    profiles:
+      - app
+
   api:
     build:
       context: .
@@ -18,6 +21,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    profiles:
+      - app
 
   worker:
     build:
@@ -30,6 +35,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    profiles:
+      - app
   postgres:
     image: postgres:17-alpine
     environment:
