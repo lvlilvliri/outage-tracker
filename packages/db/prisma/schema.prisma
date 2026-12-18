@@ -1,0 +1,104 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated"
+}
+
+// ───────────── Пользователи ─────────────
+
+model User {
+  id                  String   @id @default(cuid())
+  telegramId          BigInt   @unique            // id в Telegram не влезает в Int
+  notifyBeforeMinutes Int      @default(30)       // за сколько минут предупреждать
+
+  subscriptions Subscription[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Subscription {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  label  String  // "Дім", "Робота"
+  city   String  // как вернул ДТЭК: "м. Одеса"
+  street String  // "вул. Рішельєвська"
+  house  String  // строка, а не число: бывает "12/1", "7А"
+
+  subQueueCode String
+  subQueue     SubQueue @relation(fields: [subQueueCode], references: [code])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, label])   // у одного юзера не может быть двух "Дім"
+  @@index([subQueueCode])     // "кого уведомить по подочереди 3.1" — частый запрос
+}
+
+// ───────────── Справочник ─────────────
+
+model SubQueue {
+  code String @id   // "GPV3.1" — задаём сами, это и есть id
+  name String       // "Черга 3.1"
+
+  subscriptions Subscription[]
+  daySchedules  DaySchedule[]
+  outages       Outage[]
+}
+
+// ───────────── График ─────────────
+
+// Один снимок графика ДТЭК. Новый появляется, когда меняется fact.update
+model ScheduleVersion {
+  id              String   @id @default(cuid())
+  sourceUpdatedAt DateTime @unique          // fact.update → дубль версии невозможен
+  fetchedAt       DateTime @default(now())  // когда мы забрали
+  raw             Json                      // весь fact как есть — на случай бага в парсере
+
+  daySchedules DaySchedule[]
+  outages      Outage[]
+}
+
+// Для отрисовки таблицы: один день одной подочереди в одной версии
+model DaySchedule {
+  id String @id @default(cuid())
+
+  versionId String
+  version   ScheduleVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  subQueueCode String
+  subQueue     SubQueue @relation(fields: [subQueueCode], references: [code])
+
+  day   DateTime @db.Date   // только дата, без времени
+  slots Json                // ["no","first","yes", ... ] — ровно 24 элемента, индекс = час
+
+  @@unique([versionId, subQueueCode, day])
+}
+
+// Для уведомлений: вычисленные интервалы без света
+model Outage {
+  id String @id @default(cuid())
+
+  versionId String
+  version   ScheduleVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  subQueueCode String
+  subQueue     SubQueue @relation(fields: [subQueueCode], references: [code])
+
+  startsAt DateTime   // всегда на :00 или :30
+  endsAt   DateTime
+  kind     OutageKind
+
+  @@index([subQueueCode, startsAt])   // "ближайшее отключение у 3.1"
+  @@index([versionId])
+}
+
+enum OutageKind {
+  DEFINITE   // no / first / second
+  POSSIBLE   // maybe / mfirst / msecond
+}
