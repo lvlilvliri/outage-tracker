@@ -1,11 +1,9 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Fact } from '@outage/shared';
 import { join } from 'path';
 
 @Injectable()
 export class ParserService {
-  private readonly logger = new Logger(ParserService.name);
-
   //   async fetchPage(): Promise<string> {
   //     const res = await fetch('https://www.dtek-oem.com.ua/ua/shutdowns', {
   //       headers: {

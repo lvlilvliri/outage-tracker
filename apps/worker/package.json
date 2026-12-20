@@ -31,6 +31,8 @@
     "@nestjs/platform-express": "^12.0.1",
     "@outage/db": "workspace:*",
     "@outage/shared": "workspace:*",
+    "date-fns": "^4.4.0",
+    "date-fns-tz": "^3.2.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"
   },

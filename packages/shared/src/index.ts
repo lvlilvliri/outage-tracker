@@ -17,3 +17,9 @@ export type Fact = {
   today: number;
   data: Record<string, DayFact>;
 };
+
+export type Interval = {
+  startsAt: Date;
+  endsAt: Date;
+  kind: "DEFINITE" | "POSSIBLE";
+};

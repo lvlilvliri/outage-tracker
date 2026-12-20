@@ -50,10 +50,10 @@ model SubQueue {
   subscriptions Subscription[]
   daySchedules  DaySchedule[]
   outages       Outage[]
-}
+} 
 
 // ───────────── График ─────────────
-
+ 
 // Один снимок графика ДТЭК. Новый появляется, когда меняется fact.update
 model ScheduleVersion {
   id              String   @id @default(cuid())

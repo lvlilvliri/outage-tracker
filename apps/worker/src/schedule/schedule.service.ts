@@ -1,0 +1,84 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { Fact, SlotStatus } from '@outage/shared';
+import { PrismaService } from '../prisma/prisma.service';
+import { toOutages } from '../parser/to-outages';
+import { fromZonedTime } from 'date-fns-tz';
+import { Prisma } from '@outage/db';
+
+@Injectable()
+export class ScheduleService {
+  private readonly logger = new Logger(ScheduleService.name);
+  constructor(private readonly prisma: PrismaService) {}
+
+  convertDate(data: string): Date {
+    const [day, month, year, hours, minutes] = data
+      .split(/[\s.:]+/)
+      .map(Number);
+    return fromZonedTime(
+      new Date(year, month - 1, day, hours, minutes),
+      'Europe/Kyiv',
+    );
+  }
+
+  private buildRows(fact: Fact, versionId: string) {
+    const daySchedules: Prisma.DayScheduleCreateManyInput[] = [];
+    const outages: Prisma.OutageCreateManyInput[] = [];
+
+    for (const [dayKey, subQueues] of Object.entries(fact.data)) {
+      const dayStart = new Date(Number(dayKey) * 1000);
+
+      for (const [subQueueCode, hours] of Object.entries(subQueues)) {
+        const slots: SlotStatus[] = [];
+        for (let i = 0; i < 24; i++) {
+          slots.push(hours[String(i + 1)]);
+        }
+
+        daySchedules.push({
+          versionId,
+          subQueueCode,
+          day: dayStart,
+          slots,
+        });
+        outages.push(
+          ...toOutages(dayStart, hours).map((o) => ({
+            ...o,
+            versionId,
+            subQueueCode,
+          })),
+        );
+      }
+    }
+
+    return { daySchedules, outages };
+  }
+
+  async sync(fact: Fact): Promise<void> {
+    const updatedAt = this.convertDate(fact.update);
+
+    const last = await this.prisma.client.scheduleVersion.findFirst({
+      orderBy: { sourceUpdatedAt: 'desc' },
+      select: { sourceUpdatedAt: true },
+    });
+
+    if (last && last.sourceUpdatedAt.getTime() === updatedAt.getTime()) {
+      this.logger.log('Schedule unchanged');
+      return;
+    }
+
+    await this.prisma.client.$transaction(async (tx) => {
+      const version = await tx.scheduleVersion.create({
+        data: {
+          sourceUpdatedAt: updatedAt,
+          raw: fact,
+        },
+      });
+
+      const { daySchedules, outages } = this.buildRows(fact, version.id);
+
+      await tx.daySchedule.createMany({ data: daySchedules });
+      await tx.outage.createMany({ data: outages });
+    });
+
+    this.logger.log(`Saved schedule version ${fact.update}`);
+  }
+}
