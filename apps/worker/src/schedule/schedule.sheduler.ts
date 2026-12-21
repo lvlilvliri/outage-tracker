@@ -16,9 +16,20 @@ export class ScheduleScheduler implements OnModuleInit {
         opts: {
           attempts: 3,
           backoff: { type: 'exponential', delay: 10_000 },
+
           removeOnComplete: 100, // хранить последние 100 выполненных
           removeOnFail: 500,
         },
+      },
+    );
+
+    await this.queue.add(
+      'sync',
+      {},
+      {
+        jobId: 'sync-on-startup', // защита от дублей, если стартуют 2 воркера
+        removeOnComplete: true,
+        removeOnFail: true,
       },
     );
   }

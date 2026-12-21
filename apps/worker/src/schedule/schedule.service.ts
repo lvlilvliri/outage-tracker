@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Fact, SlotStatus } from '@outage/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { toOutages } from '../parser/to-outages';
-import { fromZonedTime } from 'date-fns-tz';
+import { formatInTimeZone, fromZonedTime } from 'date-fns-tz';
 import { Prisma } from '@outage/db';
 
 @Injectable()
@@ -26,6 +26,8 @@ export class ScheduleService {
 
     for (const [dayKey, subQueues] of Object.entries(fact.data)) {
       const dayStart = new Date(Number(dayKey) * 1000);
+      const kyivDate = formatInTimeZone(dayStart, 'Europe/Kyiv', 'yyyy-MM-dd');
+      const day = new Date(`${kyivDate}T00:00:00Z`);
 
       for (const [subQueueCode, hours] of Object.entries(subQueues)) {
         const slots: SlotStatus[] = [];
@@ -36,7 +38,7 @@ export class ScheduleService {
         daySchedules.push({
           versionId,
           subQueueCode,
-          day: dayStart,
+          day,
           slots,
         });
         outages.push(
