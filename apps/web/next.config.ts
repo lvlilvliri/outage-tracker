@@ -18,6 +18,12 @@ const nextConfig: NextConfig = {
     },
   },
   output: "standalone",
+  // фронт ходит на свой /api/*, а Next на сервере проксирует в Nest:
+  // нет CORS, и адрес api не вшивается в клиентский JS
+  async rewrites() {
+    const api = process.env.API_INTERNAL_URL ?? "http://localhost:4000";
+    return [{ source: "/api/:path*", destination: `${api}/:path*` }];
+  },
   outputFileTracingRoot: path.join(__dirname, "../../"),
 };
 

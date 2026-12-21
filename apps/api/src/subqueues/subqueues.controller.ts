@@ -9,9 +9,4 @@ export class SubqueuesController {
   getSubqueues() {
     return this.subqueuesService.getSubqueues();
   }
-
-  @Get('schedules/:code')
-  getScheduleByCode(@Param('code') code: string) {
-    return this.subqueuesService.getScheduleByCode(code);
-  }
 }

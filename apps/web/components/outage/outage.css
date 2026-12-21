@@ -1,0 +1,533 @@
+/* Exo 2 вместо Geist для всего интерфейса, включая компоненты EVA.
+   Переопределяем на самом .eu-shell: тема строит --eva-telop/--eva-display и т.п.
+   из --eva-geist на этом же элементе. Моно (--eva-geist-mono) не трогаем. */
+.eu-shell.ot-shell {
+  --eva-geist: var(--font-exo), ui-sans-serif, system-ui;
+}
+
+/* Outage tracker · поверх EVA-UI Modern.
+   Свет — тёплый жёлтый (--fx-yellow), отключение — красный (--fx-red),
+   «возможно» — жёлтая штриховка. Поверхности — zinc из темы. */
+
+.ot-root {
+  --ot-on: color-mix(in srgb, var(--fx-yellow) 26%, var(--fx-card-2));
+  --ot-on-edge: color-mix(in srgb, var(--fx-yellow) 55%, transparent);
+  --ot-off: var(--fx-red);
+  --ot-maybe: var(--fx-yellow-mid);
+  --ot-state: var(--fx-grey);
+  --ot-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  overflow-x: clip;
+  font-family: var(--eva-geist), ui-sans-serif, system-ui, sans-serif;
+}
+.ot-root[data-state="on"] { --ot-state: var(--fx-yellow); }
+.ot-root[data-state="off"] { --ot-state: var(--fx-red); }
+.ot-root[data-state="maybe"] { --ot-state: var(--fx-yellow-mid); }
+
+/* мягкое свечение сверху, цвет следует за состоянием */
+.ot-aura {
+  position: fixed;
+  inset: -20vh -10vw auto;
+  height: 70vh;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 50% 0%, color-mix(in srgb, var(--ot-state) 16%, transparent), transparent 70%),
+    radial-gradient(40% 40% at 85% 10%, color-mix(in srgb, var(--ot-state) 8%, transparent), transparent 70%);
+  transition: background 900ms var(--ot-ease);
+}
+.ot-root[data-state="idle"] .ot-aura { opacity: 0.4; }
+
+.ot-main {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 28px 20px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ---------- header ---------- */
+.ot-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--fx-line);
+}
+.ot-brand { display: flex; align-items: center; gap: 14px; }
+.ot-logo {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--fx-line-2);
+  background: var(--fx-card);
+}
+.ot-logo span {
+  width: 10px;
+  height: 10px;
+  background: var(--ot-state);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ot-state) 18%, transparent);
+  transition: background 600ms var(--ot-ease), box-shadow 600ms var(--ot-ease);
+}
+.ot-root[data-state="off"] .ot-logo span { animation: ot-blink calc(var(--eu-beat, 500ms) * 2) steps(2, jump-none) infinite; }
+.ot-kicker {
+  margin: 0 0 4px;
+  font: 500 11px/1 var(--eva-geist-mono), ui-monospace, monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fx-grey);
+}
+.ot-title {
+  margin: 0;
+  font: 600 26px/1.05 var(--eva-geist), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--fx-white);
+}
+.ot-header-side { display: flex; align-items: center; gap: 12px; }
+.ot-clock {
+  font: 500 15px/1 var(--eva-geist-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--fx-grey);
+  letter-spacing: 0.04em;
+}
+.ot-fx-toggle .eu-seg-item { padding: 6px 10px; font-size: 11px; letter-spacing: 0.1em; }
+
+/* ---------- panels ---------- */
+.ot-main .eu-panel {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--fx-card);
+  border: 1px solid var(--fx-line);
+}
+.ot-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ot-panel-title {
+  font: 600 12px/1 var(--eva-geist), sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fx-white);
+}
+.ot-link {
+  font: 400 12px/1.3 var(--eva-geist), sans-serif;
+  color: var(--fx-grey);
+  text-decoration: none;
+  border-bottom: 1px solid var(--fx-line-2);
+  transition: color 160ms var(--ot-ease), border-color 160ms var(--ot-ease);
+}
+.ot-link:hover { color: var(--fx-yellow); border-color: var(--fx-yellow-mid); }
+.ot-muted { margin: 0; font: 400 13px/1.55 var(--eva-geist), sans-serif; color: var(--fx-grey); }
+
+/* ---------- queue picker ---------- */
+.ot-picker {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 3px;
+  width: 100%;
+}
+.ot-picker-item {
+  min-height: 46px;
+  padding: 0 4px;
+  font: 600 17px/1 var(--eva-geist-mono), ui-monospace, monospace !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0 !important;
+  transition: color 160ms var(--ot-ease), background-color 160ms var(--ot-ease), transform 100ms var(--ot-ease);
+}
+.ot-picker-item:hover:not([aria-checked="true"]) { color: var(--fx-white); background: color-mix(in srgb, var(--fx-white) 3%, transparent); }
+.ot-picker-item:active { transform: scale(0.97); }
+.ot-picker-item[aria-checked="true"] {
+  color: var(--fx-yellow) !important;
+  box-shadow: inset 0 -2px 0 var(--fx-yellow) !important;
+}
+.ot-picker-item:focus-visible { outline: 1px solid var(--fx-yellow); outline-offset: -1px; }
+
+/* ---------- empty state ---------- */
+.ot-empty {
+  padding: 40px 20px;
+  text-align: center;
+  border: 1px dashed var(--fx-line-2);
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+.ot-empty-title {
+  margin: 0;
+  font: 600 18px/1.2 var(--eva-geist), sans-serif;
+  color: var(--fx-white);
+}
+.ot-empty .ot-muted { max-width: 46ch; }
+
+/* ---------- hero ---------- */
+.ot-hero.eu-countdown-chassis {
+  max-width: none;
+  border: 1px solid var(--fx-line);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--cd-col) 7%, transparent), transparent 60%),
+    var(--fx-card);
+}
+.ot-hero .eu-cd-beam-top { height: 2px; opacity: 1; }
+
+/* верх карточки: статус крупно + «до відключення о 20:00» */
+.ot-hero-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  padding: 24px 32px 0;
+}
+.ot-hero-main { display: grid; gap: 10px; min-width: 0; }
+.ot-eyebrow {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 11px/1 var(--eva-geist-mono), ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fx-grey);
+}
+.ot-eyebrow-dim { color: var(--fx-grey-mid); }
+.ot-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cd-col, var(--fx-grey));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cd-col, var(--fx-grey)) 22%, transparent);
+  animation: ot-pulse 2s var(--ot-ease) infinite;
+}
+.ot-hero-title {
+  margin: 0;
+  font: 650 clamp(32px, 6vw, 52px)/0.95 var(--eva-geist), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.035em;
+  color: var(--cd-col, var(--fx-white));
+  text-wrap: balance;
+}
+.ot-hero[data-state="unknown"] { padding: 24px; display: grid; gap: 10px; }
+.ot-hero[data-state="unknown"] .ot-hero-title { color: var(--fx-white); font-size: clamp(26px, 5vw, 36px); }
+.ot-hero-sub {
+  margin: 0;
+  font: 400 16px/1.35 var(--eva-geist), sans-serif;
+  color: var(--fx-grey);
+}
+.ot-hero-sub b {
+  font: 600 16px/1 var(--eva-geist-mono), ui-monospace, monospace;
+  color: var(--fx-white);
+  font-variant-numeric: tabular-nums;
+}
+
+/* сам Countdown: разметка как в EVA-UI, свои подписи */
+.ot-hero .ot-cd-grid { padding: 20px 32px 24px; align-items: center; }
+.ot-hero .eu-cd-head { align-items: center; gap: 12px; }
+.ot-hero .eu-cd-jp { font-size: 20px; }
+.ot-hero .eu-cd-en {
+  font: 600 11px/1 var(--eva-geist), sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.ot-digits.eu-cd-svg { width: 100%; height: auto; max-height: 150px; overflow: visible; }
+.ot-lamp { cursor: default !important; font-family: var(--eva-geist-mono), ui-monospace, monospace !important; letter-spacing: 0.02em !important; }
+.ot-power-box { cursor: default !important; }
+.ot-power-box small { text-transform: uppercase; }
+.ot-hero .eu-cd-mid-plate small { text-transform: uppercase; letter-spacing: 0.08em; }
+.ot-hero[data-urgent] .eu-cd-lamp[aria-checked="true"] { animation: ot-blink calc(var(--eu-beat, 500ms) * 2) steps(2, jump-none) infinite; }
+
+.ot-hero-progress {
+  padding: 14px 32px 20px;
+  border-top: 1px solid var(--fx-line);
+}
+.ot-hero-progress .eu-field-label { color: var(--fx-grey) !important; }
+.ot-hero-progress .eu-field-label,
+.ot-hero-progress .eu-mtr-val {
+  font-family: var(--eva-geist-mono), ui-monospace, monospace !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- stats ---------- */
+.ot-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--fx-line);
+  border: 1px solid var(--fx-line);
+}
+.ot-stats > * {
+  background: var(--fx-card);
+  padding: 16px 18px !important;
+  min-width: 0;
+}
+.ot-stats .eu-sync-ro-v b { font-variant-numeric: tabular-nums; }
+.ot-stat-status { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.ot-stat-k {
+  font: 500 10px/1 var(--eva-geist), sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fx-grey);
+}
+
+/* ---------- day timeline ---------- */
+.ot-day-title { display: flex; align-items: baseline; gap: 10px; }
+.ot-day-date {
+  font: 400 13px/1 var(--eva-geist-mono), ui-monospace, monospace;
+  color: var(--fx-grey);
+  text-transform: capitalize;
+}
+.ot-track {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 3px;
+  padding-top: 6px;
+}
+.ot-hour { display: flex; flex-direction: column; gap: 7px; min-width: 0; transition: opacity 300ms var(--ot-ease); }
+.ot-hour[data-past] { opacity: 0.38; }
+.ot-cell {
+  position: relative;
+  height: 54px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+}
+.ot-half { display: block; background: var(--fx-off); }
+.ot-half[data-state="on"] {
+  background: var(--ot-on);
+  box-shadow: inset 0 1px 0 var(--ot-on-edge);
+}
+.ot-half[data-state="off"] {
+  background: linear-gradient(180deg, var(--ot-off), color-mix(in srgb, var(--ot-off) 70%, #000));
+}
+.ot-half[data-state="maybe"] {
+  background: repeating-linear-gradient(-45deg, var(--ot-maybe) 0 3px, color-mix(in srgb, var(--ot-maybe) 25%, var(--fx-card)) 3px 7px);
+}
+.ot-now {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--fx-white);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--fx-white) 70%, transparent);
+  z-index: 1;
+}
+.ot-now::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fx-white);
+}
+.ot-hour-label {
+  font: 400 10px/1 var(--eva-geist-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--fx-grey-mid);
+  text-align: center;
+}
+.ot-hour:nth-child(3n + 1) .ot-hour-label { color: var(--fx-grey); }
+.ot-hour[data-now] .ot-hour-label { color: var(--fx-white); font-weight: 600; }
+
+/* список интервалов */
+.ot-intervals {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  border-top: 1px solid var(--fx-line);
+}
+.ot-intervals li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--fx-line);
+}
+.ot-intervals li::before { content: none; }
+.ot-iv-time {
+  font: 600 15px/1 var(--eva-geist-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--fx-white);
+}
+.ot-iv-dash { color: var(--fx-grey-mid); margin-inline: 6px; }
+.ot-iv-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 13px/1 var(--eva-geist), sans-serif;
+  color: var(--fx-grey);
+}
+.ot-iv-kind::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--ot-off);
+}
+.ot-intervals li[data-state="maybe"] .ot-iv-kind::before {
+  background: repeating-linear-gradient(-45deg, var(--ot-maybe) 0 2px, transparent 2px 4px);
+  outline: 1px solid var(--ot-maybe);
+}
+.ot-iv-dur {
+  font: 400 13px/1 var(--eva-geist-mono), ui-monospace, monospace;
+  color: var(--fx-grey);
+}
+
+/* ---------- misc ---------- */
+.ot-error {
+  padding: 14px 16px;
+  display: grid;
+  gap: 6px;
+  border: 1px solid color-mix(in srgb, var(--fx-red) 60%, transparent);
+  background: color-mix(in srgb, var(--fx-red) 8%, var(--fx-card));
+}
+.ot-error-k {
+  font: 600 11px/1 var(--eva-geist), sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fx-red);
+}
+.ot-footer {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--fx-line);
+  font: 400 11px/1.6 var(--eva-geist), sans-serif;
+  color: var(--fx-grey-mid);
+}
+
+.ot-skeleton {
+  border: 1px solid var(--fx-line);
+  background:
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--fx-white) 4%, transparent), transparent) 0 0 / 40% 100% no-repeat,
+    var(--fx-card);
+  animation: ot-shimmer 1.4s linear infinite;
+}
+.ot-skeleton-picker { height: 46px; border: 0; }
+.ot-skeleton-hero { height: 210px; }
+.ot-skeleton-day { height: 220px; }
+
+/* ---------- FX: зерно, сканлайны, виньетка, свечение ---------- */
+.ot-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 400ms var(--ot-ease);
+  background:
+    radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.55) 100%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: screen;
+}
+.ot-root[data-fx="on"] .ot-fx { opacity: 1; animation: ot-grain 1.2s steps(4) infinite; }
+.ot-root[data-fx="on"] .ot-hero-title { text-shadow: 0 0 28px color-mix(in srgb, var(--cd-col) 45%, transparent); }
+.ot-root[data-fx="on"] .ot-digits .eu-7seg-on {
+  fill: color-mix(in srgb, var(--cd-col) 72%, #fff8e6);
+  filter:
+    drop-shadow(0 0 1.5px color-mix(in srgb, var(--cd-col) 90%, transparent))
+    drop-shadow(0 0 8px color-mix(in srgb, var(--cd-col) 75%, transparent))
+    drop-shadow(1.2px 0 0 rgba(255, 70, 40, 0.22))
+    drop-shadow(-1.2px 0 0 rgba(90, 170, 255, 0.16))
+    drop-shadow(0 0 22px color-mix(in srgb, var(--cd-col) 40%, transparent));
+}
+.ot-root[data-fx="on"] .ot-half[data-state="off"] { box-shadow: 0 0 14px color-mix(in srgb, var(--ot-off) 35%, transparent); }
+.ot-root[data-fx="on"] .ot-picker-item[aria-checked="true"] { text-shadow: 0 0 12px color-mix(in srgb, var(--fx-yellow) 55%, transparent); }
+
+/* ---------- keyframes ---------- */
+@keyframes ot-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--cd-col, var(--fx-grey)) 22%, transparent); }
+  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--cd-col, var(--fx-grey)) 0%, transparent); }
+}
+@keyframes ot-blink { 50% { opacity: 0.25; } }
+@keyframes ot-shimmer { from { background-position: -40% 0, 0 0; } to { background-position: 140% 0, 0 0; } }
+@keyframes ot-grain {
+  0% { background-position: 0 0, 0 0, 0 0; }
+  25% { background-position: 0 0, 0 1px, -40px 20px; }
+  50% { background-position: 0 0, 0 2px, 30px -50px; }
+  75% { background-position: 0 0, 0 1px, -10px 60px; }
+  100% { background-position: 0 0, 0 0, 0 0; }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 760px) {
+  .ot-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ot-stats > :last-child { grid-column: 1 / -1; }
+  .ot-stats .eu-sync-ro-v b { white-space: nowrap; }
+  .ot-hero .ot-cd-grid { grid-template-columns: 1fr; gap: 16px; padding: 16px 18px 20px; }
+  .ot-hero .eu-cd-right { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; }
+  .ot-hero .eu-cd-mid-plate { grid-column: 1 / -1; grid-row: 1; }
+  .ot-hero-top { padding: 20px 18px 0; }
+  .ot-hero-progress { padding: 12px 18px 16px; }
+}
+@media (max-width: 620px) {
+  .ot-main { padding: 18px 14px 40px; }
+  .ot-main .eu-panel { padding: 16px 14px; }
+  .ot-track { grid-template-columns: repeat(12, minmax(0, 1fr)); row-gap: 14px; }
+  .ot-cell { height: 44px; }
+  .ot-picker { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ot-title { font-size: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ot-root *, .ot-root *::before { animation: none !important; transition: none !important; }
+}
+
+/* ---------- плитки: подписи и свечение значений, как bloom в EVA-UI ---------- */
+.ot-stats .eu-sync-ro { gap: 6px; }
+.ot-stats .eu-sync-ro-k {
+  color: color-mix(in srgb, #c9d4ff 70%, var(--fx-grey)) !important;
+  letter-spacing: 0.16em !important;
+  font-weight: 600 !important;
+}
+.ot-stats .eu-sync-ro-k i {
+  font-style: normal;
+  font-family: var(--eva-mincho), serif;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, #8f9bdc 80%, transparent) !important;
+}
+.ot-stats .eu-sync-ro-v b { color: var(--fx-white); }
+.ot-stats .eu-sync-ro[data-tone="alert"] .eu-sync-ro-v b { color: var(--fx-red); }
+.ot-stats .eu-sync-ro[data-tone="ok"] .eu-sync-ro-v b { color: var(--fx-yellow); }
+.ot-stats .eu-sync-ro[data-tone="warn"] .eu-sync-ro-v b { color: var(--fx-yellow-mid); }
+.ot-stats .eu-sync-ro-sub {
+  font: 400 11px/1 var(--eva-geist-mono), ui-monospace, monospace !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fx-grey-mid) !important;
+}
+/* статус — текст длиннее числа */
+.ot-stats > :first-child .eu-sync-ro-v b { font-size: 24px !important; line-height: 1.25 !important; }
+
+/* свечение: сердцевина светлее цвета, ореол в цвет значения */
+.ot-root[data-fx="on"] .ot-stats .eu-sync-ro { --glow: var(--fx-white); }
+.ot-root[data-fx="on"] .ot-stats .eu-sync-ro[data-tone="alert"] { --glow: var(--fx-red); }
+.ot-root[data-fx="on"] .ot-stats .eu-sync-ro[data-tone="ok"] { --glow: var(--fx-yellow); }
+.ot-root[data-fx="on"] .ot-stats .eu-sync-ro[data-tone="warn"] { --glow: var(--fx-yellow-mid); }
+.ot-root[data-fx="on"] .ot-stats .eu-sync-ro-v b {
+  color: color-mix(in srgb, var(--glow) 55%, #ffffff);
+  text-shadow:
+    0 0 1px color-mix(in srgb, #ffffff 80%, transparent),
+    0 0 6px color-mix(in srgb, var(--glow) 75%, transparent),
+    0 0 16px color-mix(in srgb, var(--glow) 45%, transparent),
+    0 0 34px color-mix(in srgb, var(--glow) 25%, transparent);
+}
+.ot-root[data-fx="on"] .ot-stats .eu-sync-ro-v small {
+  text-shadow: 0 0 8px color-mix(in srgb, var(--glow) 40%, transparent);
+}
