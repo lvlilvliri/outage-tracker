@@ -23,3 +23,5 @@ export type Interval = {
   endsAt: Date;
   kind: "DEFINITE" | "POSSIBLE";
 };
+
+export const SCHEDULE_QUEUE = "schedule";

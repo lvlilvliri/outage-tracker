@@ -12,8 +12,6 @@ export class AppService {
 
   async onApplicationBootstrap() {
     try {
-      const fact = await this.parser.getFact();
-      await this.schedule.sync(fact);
     } catch (e) {
       this.logger.error('Parsing failed', e);
     }
