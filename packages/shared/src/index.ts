@@ -25,3 +25,14 @@ export type Interval = {
 };
 
 export const SCHEDULE_QUEUE = "schedule";
+
+export type ScheduleDay = {
+  day: string; // "2026-12-21"
+  slots: SlotStatus[]; // 24 элемента
+};
+
+export type ScheduleResponse = {
+  subQueue: { code: string; name: string };
+  updatedAt: string; // ISO-строка
+  days: ScheduleDay[];
+};

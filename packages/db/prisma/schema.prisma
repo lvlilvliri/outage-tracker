@@ -74,7 +74,7 @@ model DaySchedule {
 
   subQueueCode String
   subQueue     SubQueue @relation(fields: [subQueueCode], references: [code])
-
+ 
   day   DateTime @db.Date   // только дата, без времени
   slots Json                // ["no","first","yes", ... ] — ровно 24 элемента, индекс = час
 
