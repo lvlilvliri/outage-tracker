@@ -101,7 +101,7 @@ export function OutageApp() {
     !status || status.state === "unknown"
       ? { tone: "neutral" as const, label: "Очікування" }
       : status.state === "on"
-        ? { tone: "ok" as const, label: "Світло є" }
+        ? { tone: "ok" as const, label: "Увімкнено" }
         : status.state === "off"
           ? { tone: "alert" as const, label: "Відключення" }
           : { tone: "warn" as const, label: "Можливе відключення" };

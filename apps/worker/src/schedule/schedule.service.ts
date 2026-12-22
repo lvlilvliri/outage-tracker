@@ -1,9 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Fact, SlotStatus } from '@outage/shared';
+import { Fact, Interval, SlotStatus } from '@outage/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { toOutages } from '../parser/to-outages';
 import { formatInTimeZone, fromZonedTime } from 'date-fns-tz';
 import { Prisma } from '@outage/db';
+import { mergeAdjacent } from '../parser/mergeAdjacent';
 
 @Injectable()
 export class ScheduleService {
@@ -23,6 +24,7 @@ export class ScheduleService {
   private buildRows(fact: Fact, versionId: string) {
     const daySchedules: Prisma.DayScheduleCreateManyInput[] = [];
     const outages: Prisma.OutageCreateManyInput[] = [];
+    const intervalsBySubQueue = new Map<string, Interval[]>();
 
     for (const [dayKey, subQueues] of Object.entries(fact.data)) {
       const dayStart = new Date(Number(dayKey) * 1000);
@@ -30,6 +32,11 @@ export class ScheduleService {
       const day = new Date(`${kyivDate}T00:00:00Z`);
 
       for (const [subQueueCode, hours] of Object.entries(subQueues)) {
+        const dayIntervals = toOutages(dayStart, hours);
+        const collected = intervalsBySubQueue.get(subQueueCode) ?? [];
+        collected.push(...dayIntervals);
+        intervalsBySubQueue.set(subQueueCode, collected);
+
         const slots: SlotStatus[] = [];
         for (let i = 0; i < 24; i++) {
           slots.push(hours[String(i + 1)]);
@@ -41,14 +48,17 @@ export class ScheduleService {
           day,
           slots,
         });
-        outages.push(
-          ...toOutages(dayStart, hours).map((o) => ({
-            ...o,
-            versionId,
-            subQueueCode,
-          })),
-        );
       }
+    }
+
+    for (const [subQueueCode, intervals] of intervalsBySubQueue) {
+      outages.push(
+        ...mergeAdjacent(intervals).map((o) => ({
+          ...o,
+          versionId,
+          subQueueCode,
+        })),
+      );
     }
 
     return { daySchedules, outages };
