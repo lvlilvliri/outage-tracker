@@ -7,6 +7,9 @@ import { ParserModule } from './parser/parser.module';
 import { BullModule } from '@nestjs/bullmq';
 import { ScheduleService } from './schedule/schedule.service';
 import { ScheduleModule } from './schedule/schedule.module';
+import { TelegramModule } from './telegram/telegram.module';
+import { UsersModule } from './users/users.module';
+import { SubscriptionModule } from './subscription/subscription.module';
 
 @Module({
   imports: [
@@ -26,6 +29,9 @@ import { ScheduleModule } from './schedule/schedule.module';
     PrismaModule,
     ParserModule,
     ScheduleModule,
+    TelegramModule,
+    UsersModule,
+    SubscriptionModule,
   ],
   controllers: [AppController],
   providers: [AppService, ScheduleService],

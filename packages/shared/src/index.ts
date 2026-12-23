@@ -36,3 +36,9 @@ export type ScheduleResponse = {
   updatedAt: string; // ISO-строка
   days: ScheduleDay[];
 };
+
+export type QueueStatus = {
+  subQueueCode: string;
+  definite: { startsAt: Date; endsAt: Date } | null;
+  possible: { startsAt: Date; endsAt: Date } | null;
+};

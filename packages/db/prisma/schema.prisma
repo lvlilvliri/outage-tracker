@@ -27,9 +27,9 @@ model Subscription {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   label  String  // "Дім", "Робота"
-  city   String  // как вернул ДТЭК: "м. Одеса"
-  street String  // "вул. Рішельєвська"
-  house  String  // строка, а не число: бывает "12/1", "7А"
+  city   String? // как вернул ДТЭК: "м. Одеса"
+  street String? // "вул. Рішельєвська"
+  house  String?// строка, а не число: бывает "12/1", "7А"
 
   subQueueCode String
   subQueue     SubQueue @relation(fields: [subQueueCode], references: [code])
@@ -37,7 +37,7 @@ model Subscription {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([userId, label])   // у одного юзера не может быть двух "Дім"
+  @@unique([userId, subQueueCode])  // у одного юзера не может быть двух "Дім"
   @@index([subQueueCode])     // "кого уведомить по подочереди 3.1" — частый запрос
 }
 
