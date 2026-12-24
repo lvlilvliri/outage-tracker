@@ -101,5 +101,5 @@ model Outage {
 
 enum OutageKind {
   DEFINITE   // no / first / second
-  POSSIBLE   // maybe / mfirst / msecond
+  POSSIBLE   // maybe / mfirst / msecond 
 }

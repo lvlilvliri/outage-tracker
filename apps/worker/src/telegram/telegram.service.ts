@@ -26,6 +26,9 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
     this.bot = new Bot(this.config.getOrThrow<string>('TELEGRAM_BOT_TOKEN'));
   }
 
+  sendMessage(chatId: string, text: string) {
+    return this.bot.api.sendMessage(chatId, text);
+  }
   onModuleInit() {
     this.registerCommands();
 

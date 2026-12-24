@@ -5,5 +5,6 @@ import { SubscriptionService } from '../subscription/subscription.service';
 
 @Module({
   providers: [TelegramService, UsersService, SubscriptionService],
+  exports: [TelegramService],
 })
 export class TelegramModule {}

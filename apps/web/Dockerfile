@@ -11,6 +11,8 @@ RUN pnpm install --frozen-lockfile --filter "web..."
 
 COPY packages/shared ./packages/shared
 COPY apps/web ./apps/web
+ARG API_INTERNAL_URL=http://api:4000
+ENV API_INTERNAL_URL=$API_INTERNAL_URL
 RUN pnpm --filter @outage/shared --filter web build
 
 FROM base AS runner

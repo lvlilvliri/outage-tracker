@@ -1,15 +1,16 @@
+import { Outage } from '@outage/db';
 import { QueueStatus } from '@outage/shared';
 import { formatInTimeZone } from 'date-fns-tz';
 
 const TZ = 'Europe/Kyiv';
 
 /** "20:00" или "завтра о 10:00" */
-function formatAt(date: Date, now: Date): string {
+export function formatAt(date: Date, now: Date): string {
   const time = formatInTimeZone(date, TZ, 'HH:mm');
   const sameDay =
     formatInTimeZone(date, TZ, 'yyyy-MM-dd') ===
     formatInTimeZone(now, TZ, 'yyyy-MM-dd');
-  return sameDay ? time : `завтра о ${time}`;
+  return sameDay ? `о ${time}` : `завтра о ${time}`;
 }
 
 /** "2 год 5 хв" / "45 хв" */
@@ -21,6 +22,18 @@ function formatIn(date: Date, now: Date): string {
   const h = Math.floor(totalMin / 60);
   const m = totalMin % 60;
   return h > 0 ? `${h} год ${m} хв` : `${m} хв`;
+}
+
+// «⚡ Черга 3.1: відключення о 20:00 (через 30 хв), до 23:00»
+export function formatOutageSoon(
+  outage: Pick<Outage, 'subQueueCode' | 'startsAt' | 'endsAt'>,
+  now = new Date(),
+): string {
+  const name = `Черга ${outage.subQueueCode.replace('GPV', '')}`;
+  return (
+    `⚡ ${name}: відключення ${formatAt(outage.startsAt, now)} (через ${formatIn(outage.startsAt, now)})\n` +
+    `Світла не буде до ${formatAt(outage.endsAt, now).replace(/^о /, '')}`
+  );
 }
 
 export function formatQueueStatus(s: QueueStatus, now: Date): string {

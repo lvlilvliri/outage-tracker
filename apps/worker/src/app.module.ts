@@ -10,6 +10,7 @@ import { ScheduleModule } from './schedule/schedule.module';
 import { TelegramModule } from './telegram/telegram.module';
 import { UsersModule } from './users/users.module';
 import { SubscriptionModule } from './subscription/subscription.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { SubscriptionModule } from './subscription/subscription.module';
     TelegramModule,
     UsersModule,
     SubscriptionModule,
+    NotificationsModule,
   ],
   controllers: [AppController],
   providers: [AppService, ScheduleService],

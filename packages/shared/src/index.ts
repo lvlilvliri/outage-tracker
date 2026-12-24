@@ -25,6 +25,8 @@ export type Interval = {
 };
 
 export const SCHEDULE_QUEUE = "schedule";
+export const NOTIFY_QUEUE = "notify";
+export const SEND_QUEUE = "send";
 
 export type ScheduleDay = {
   day: string; // "2026-12-21"
