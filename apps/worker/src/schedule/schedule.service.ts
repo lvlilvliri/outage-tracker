@@ -64,7 +64,15 @@ export class ScheduleService {
     return { daySchedules, outages };
   }
 
-  async sync(fact: Fact): Promise<void> {
+  async saveNotice(text: string | null): Promise<void> {
+    const isEmergency = /графік[^.]*не ді/i.test(text ?? '');
+    await this.prisma.client.sourceNotice.upsert({
+      where: { id: 1 },
+      create: { id: 1, text, isEmergency },
+      update: { text, isEmergency },
+    });
+  }
+  async sync(fact: Fact): Promise<string | null> {
     const updatedAt = this.convertDate(fact.update);
 
     const last = await this.prisma.client.scheduleVersion.findFirst({
@@ -74,10 +82,10 @@ export class ScheduleService {
 
     if (last && last.sourceUpdatedAt.getTime() === updatedAt.getTime()) {
       this.logger.log('Schedule unchanged');
-      return;
+      return null;
     }
 
-    await this.prisma.client.$transaction(async (tx) => {
+    const versionId = await this.prisma.client.$transaction(async (tx) => {
       const version = await tx.scheduleVersion.create({
         data: {
           sourceUpdatedAt: updatedAt,
@@ -89,8 +97,11 @@ export class ScheduleService {
 
       await tx.daySchedule.createMany({ data: daySchedules });
       await tx.outage.createMany({ data: outages });
+
+      return version.id;
     });
 
     this.logger.log(`Saved schedule version ${fact.update}`);
+    return versionId;
   }
 }

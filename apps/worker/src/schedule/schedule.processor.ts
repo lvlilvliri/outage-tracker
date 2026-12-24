@@ -4,6 +4,7 @@ import { SCHEDULE_QUEUE } from '@outage/shared';
 import { Job } from 'bullmq';
 import { ParserService } from '../parser/parser.service';
 import { ScheduleService } from './schedule.service';
+import { NotificationsScheduler } from '../notifications/notifications.scheduler';
 
 @Processor(SCHEDULE_QUEUE)
 export class ScheduleProcessor extends WorkerHost {
@@ -12,6 +13,7 @@ export class ScheduleProcessor extends WorkerHost {
   constructor(
     private readonly parser: ParserService,
     private readonly schedule: ScheduleService,
+    private readonly notifications: NotificationsScheduler,
   ) {
     super();
   }
@@ -20,7 +22,9 @@ export class ScheduleProcessor extends WorkerHost {
     this.logger.log(
       `Job ${job.name} #${job.id}, attempt ${job.attemptsMade + 1}`,
     );
-    const fact = await this.parser.getFact();
-    await this.schedule.sync(fact);
+    const { fact, attention } = await this.parser.getSource();
+    await this.schedule.saveNotice(attention);
+    const versionId = await this.schedule.sync(fact);
+    if (versionId) await this.notifications.scheduleForVersion(versionId);
   }
 }

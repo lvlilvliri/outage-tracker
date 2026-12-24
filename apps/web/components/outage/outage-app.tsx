@@ -1,10 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { ScheduleResponse } from "@outage/shared";
+import type { Notice, ScheduleResponse } from "@outage/shared";
 import { EvaShell } from "@/components/evangelion/shell";
 import { EvaStatTile } from "@/components/evangelion/sync/stat-tile";
-import { fetchSchedule, fetchSubQueues, type SubQueueItem } from "@/lib/api";
+import {
+  fetchNotice,
+  fetchSchedule,
+  fetchSubQueues,
+  type SubQueueItem,
+} from "@/lib/api";
 import {
   addDays,
   formatUpdatedAt,
@@ -14,11 +19,14 @@ import {
   offHours,
 } from "@/lib/schedule";
 import { DayTimeline } from "./day-timeline";
+import { EmergencyDialog, NoticeBanner } from "./notice";
 import { PowerCountdown } from "./power-countdown";
 import { QueuePicker } from "./queue-picker";
 import "./outage.css";
 
 const DTEK_URL = "https://www.dtek-oem.com.ua/ua/shutdowns";
+const BOT_URL = "https://t.me/bezsvitla_odesa_bot";
+const SOURCE_URL = "https://github.com/uapowerguardkit/outage-data-ua";
 const REFRESH_MS = 5 * 60 * 1000;
 
 /** null на сервере и при первом рендере — время берём только в браузере. */
@@ -39,6 +47,8 @@ export function OutageApp() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fx, setFx] = useState(true);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
   const now = useNow();
 
   useEffect(() => {
@@ -51,6 +61,29 @@ export function OutageApp() {
       });
     return () => ctrl.abort();
   }, []);
+
+  const isEmergency = notice?.isEmergency ?? false;
+
+  // объявление оператора: сразу при загрузке и дальше вместе с графиком
+  useEffect(() => {
+    const ctrl = new AbortController();
+    const load = () =>
+      fetchNotice(ctrl.signal)
+        .then((data) => setNotice(data.notice))
+        .catch(() => {}); // не критично: страница работает и без него
+
+    load();
+    const id = setInterval(load, REFRESH_MS);
+    return () => {
+      ctrl.abort();
+      clearInterval(id);
+    };
+  }, []);
+
+  // открываем при загрузке или когда режим включился, но не после каждого опроса
+  useEffect(() => {
+    setDialogOpen(isEmergency);
+  }, [isEmergency]);
 
   useEffect(() => {
     if (!selected) return;
@@ -97,8 +130,9 @@ export function OutageApp() {
     : undefined;
   const queueName = schedule?.subQueue.name ?? "";
 
-  const plate =
-    !status || status.state === "unknown"
+  const plate = isEmergency
+    ? { tone: "warn" as const, label: "Невідомо" }
+    : !status || status.state === "unknown"
       ? { tone: "neutral" as const, label: "Очікування" }
       : status.state === "on"
         ? { tone: "ok" as const, label: "Увімкнено" }
@@ -111,7 +145,7 @@ export function OutageApp() {
       <div
         className="ot-root"
         data-fx={fx ? "on" : "off"}
-        data-state={status?.state ?? "idle"}
+        data-state={isEmergency ? "off" : (status?.state ?? "idle")}
       >
         <div className="ot-aura" aria-hidden />
         <main className="ot-main">
@@ -126,6 +160,14 @@ export function OutageApp() {
               </div>
             </div>
             <div className="ot-header-side">
+              <a
+                className="ot-link"
+                href={BOT_URL}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Telegram-бот ↗
+              </a>
               <span className="ot-clock" suppressHydrationWarning>
                 {now ? kyivClock(now) : "--:--:--"}
               </span>
@@ -155,6 +197,8 @@ export function OutageApp() {
               </div>
             </div>
           </header>
+
+          {notice ? <NoticeBanner notice={notice} /> : null}
 
           <section className="eu-panel ot-picker-panel">
             <header className="ot-panel-head">
@@ -205,7 +249,10 @@ export function OutageApp() {
 
           {schedule && status ? (
             <>
-              <PowerCountdown status={status} queueName={queueName} />
+              {/* при екстрених отключениях отсчёт врал бы */}
+              {isEmergency ? null : (
+                <PowerCountdown status={status} queueName={queueName} />
+              )}
 
               <div className="ot-stats">
                 <EvaStatTile
@@ -264,12 +311,41 @@ export function OutageApp() {
             </>
           ) : null}
 
+          <section className="eu-panel ot-bot">
+            <div>
+              <span className="ot-panel-title">Сповіщення в Telegram</span>
+              <p className="ot-muted">
+                Бот попередить за 30 хв до відключення вашої черги.
+              </p>
+            </div>
+            <a
+              className="eu-btn"
+              data-variant="primary"
+              href={BOT_URL}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Відкрити бота
+            </a>
+          </section>
+
           <footer className="ot-footer">
-            Неофіційний сервіс. Дані з сайту ДТЕК Одеські електромережі,
-            оновлення кожні 15 хв. Перевіряйте офіційні повідомлення.
+            Неофіційний сервіс. Графіки ДТЕК Одеські електромережі з відкритих
+            даних{" "}
+            <a href={SOURCE_URL} target="_blank" rel="noreferrer">
+              outage-data-ua
+            </a>
+            , оновлення кожні 15 хв. Перевіряйте офіційні повідомлення.
           </footer>
         </main>
         <div className="ot-fx" aria-hidden />
+        {notice ? (
+          <EmergencyDialog
+            text={notice.text}
+            open={dialogOpen}
+            onOpenChange={setDialogOpen}
+          />
+        ) : null}
       </div>
     </EvaShell>
   );

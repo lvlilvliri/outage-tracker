@@ -5,9 +5,14 @@ import { BullModule } from '@nestjs/bullmq';
 import { SCHEDULE_QUEUE } from '@outage/shared';
 import { ScheduleProcessor } from './schedule.processor';
 import { ScheduleScheduler } from './schedule.sheduler';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
-  imports: [BullModule.registerQueue({ name: SCHEDULE_QUEUE }), ParserModule],
+  imports: [
+    BullModule.registerQueue({ name: SCHEDULE_QUEUE }),
+    ParserModule,
+    NotificationsModule,
+  ],
   providers: [ScheduleService, ScheduleProcessor, ScheduleScheduler],
   exports: [ScheduleModule],
 })

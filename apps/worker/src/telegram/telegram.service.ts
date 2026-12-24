@@ -173,6 +173,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
 
     this.bot.command('now', async (ctx) => {
       if (!ctx.from) return;
+
       const statuses = await this.subscription.getNearestOutages(
         BigInt(ctx.from.id),
       );
@@ -181,9 +182,16 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
         return ctx.reply('Підписок немає. Додайте: /add');
       }
 
+      const notice = await this.prisma.client.sourceNotice.findUnique({
+        where: { id: 1 },
+      });
+
       const now = new Date();
+      const warning = notice?.isEmergency
+        ? '🚨 Екстрені відключення: графіки зараз не діють\n\n'
+        : '';
       await ctx.reply(
-        statuses.map((s) => formatQueueStatus(s, now)).join('\n\n'),
+        warning + statuses.map((s) => formatQueueStatus(s, now)).join('\n\n'),
       );
     });
 

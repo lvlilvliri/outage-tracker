@@ -31,6 +31,10 @@ export class SchedulesService {
       },
     });
 
+    const notice = await this.prisma.client.sourceNotice.findFirst({
+      where: { id: 1 },
+    });
+
     return {
       subQueue,
       updatedAt: lastSchedule.sourceUpdatedAt.toISOString(),
@@ -38,6 +42,9 @@ export class SchedulesService {
         day: d.day.toISOString().slice(0, 10), // "2026-12-21"
         slots: d.slots as SlotStatus[],
       })),
+      notice: notice?.text
+        ? { text: notice.text, isEmergency: notice.isEmergency }
+        : null,
     };
   }
 }

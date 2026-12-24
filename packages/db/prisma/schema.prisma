@@ -81,6 +81,13 @@ model DaySchedule {
   @@unique([versionId, subQueueCode, day])
 }
 
+model SourceNotice {
+  id          Int      @id @default(1)
+  text        String?
+  isEmergency Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+}
+
 // Для уведомлений: вычисленные интервалы без света
 model Outage {
   id String @id @default(cuid())

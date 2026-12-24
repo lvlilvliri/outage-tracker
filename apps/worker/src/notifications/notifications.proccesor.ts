@@ -43,7 +43,7 @@ export class NotificationsProcessor extends WorkerHost {
         name: 'send',
         data: { chatId: String(s.user.telegramId), text },
         opts: {
-          jobId: `send:${outage.id}:${s.userId}`,
+          jobId: `send-${outage.id}-${s.userId}`,
           attempts: 3,
           backoff: { type: 'exponential', delay: 5_000 },
           removeOnComplete: { age: 86_400 },

@@ -1,4 +1,4 @@
-import type { ScheduleResponse } from "@outage/shared";
+import type { NoticeResponse, ScheduleResponse } from "@outage/shared";
 
 export type SubQueueItem = { code: string; name: string };
 
@@ -15,6 +15,10 @@ async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
 
 export function fetchSubQueues(signal?: AbortSignal) {
   return getJson<SubQueueItem[]>("/subqueues", signal);
+}
+
+export function fetchNotice(signal?: AbortSignal) {
+  return getJson<NoticeResponse>("/notice", signal);
 }
 
 export function fetchSchedule(code: string, signal?: AbortSignal) {

@@ -468,7 +468,7 @@
 /* ---------- responsive ---------- */
 @media (max-width: 760px) {
   .ot-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ot-stats > :last-child { grid-column: 1 / -1; }
+  .ot-stats > :last-child .eu-sync-ro-v b { font-size: 22px !important; line-height: 1.35 !important; }
   .ot-stats .eu-sync-ro-v b { white-space: nowrap; }
   .ot-hero .ot-cd-grid { grid-template-columns: 1fr; gap: 16px; padding: 16px 18px 20px; }
   .ot-hero .eu-cd-right { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; }
@@ -531,3 +531,44 @@
 .ot-root[data-fx="on"] .ot-stats .eu-sync-ro-v small {
   text-shadow: 0 0 8px color-mix(in srgb, var(--glow) 40%, transparent);
 }
+
+/* ---------- объявление оператора ---------- */
+.ot-notice {
+  padding: 14px 16px;
+  display: grid;
+  gap: 8px;
+  border: 1px solid var(--fx-line);
+  border-left: 2px solid var(--fx-grey-mid);
+  background: var(--fx-card);
+}
+.ot-notice-k {
+  font: 600 11px/1 var(--eva-geist), sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fx-grey);
+}
+.ot-notice-text {
+  margin: 0;
+  font: 400 13px/1.55 var(--eva-geist), sans-serif;
+  color: var(--fx-grey);
+  white-space: pre-line;
+}
+.ot-notice[data-emergency] {
+  border-color: color-mix(in srgb, var(--fx-red) 60%, transparent);
+  border-left-color: var(--fx-red);
+  background: color-mix(in srgb, var(--fx-red) 10%, var(--fx-card));
+}
+.ot-notice[data-emergency] .ot-notice-k { font-size: 16px; letter-spacing: 0.06em; color: var(--fx-red); }
+.ot-notice[data-emergency] .ot-notice-text { font-size: 14px; color: var(--fx-white); }
+.ot-dialog-desc { white-space: pre-line; font-size: 14px; }
+
+/* ---------- блок бота ---------- */
+.ot-main .ot-bot {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.ot-bot > div { display: grid; gap: 8px; }
+.ot-bot .eu-btn { text-decoration: none; }
+.ot-footer a { color: var(--fx-grey); }

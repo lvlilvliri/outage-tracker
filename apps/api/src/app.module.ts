@@ -4,6 +4,7 @@ import { AppService } from './app.service';
 import { ConfigModule } from '@nestjs/config';
 import { SubqueuesModule } from './subqueues/subqueues.module';
 import { SchedulesModule } from './schedules/schedules.module';
+import { NoticeModule } from './notice/notice.module';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { SchedulesModule } from './schedules/schedules.module';
     }),
     SubqueuesModule,
     SchedulesModule,
+    NoticeModule,
   ],
   controllers: [AppController],
   providers: [AppService],

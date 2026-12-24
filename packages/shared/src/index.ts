@@ -33,10 +33,14 @@ export type ScheduleDay = {
   slots: SlotStatus[]; // 24 элемента
 };
 
+export type Notice = { text: string; isEmergency: boolean };
+export type NoticeResponse = { notice: Notice | null };
+
 export type ScheduleResponse = {
   subQueue: { code: string; name: string };
   updatedAt: string; // ISO-строка
   days: ScheduleDay[];
+  notice: Notice | null;
 };
 
 export type QueueStatus = {

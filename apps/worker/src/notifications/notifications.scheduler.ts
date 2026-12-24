@@ -33,7 +33,7 @@ export class NotificationsScheduler {
         { outageId: outage.id },
         {
           delay,
-          jobId: `soon:${outage.id}`,
+          jobId: `soon-${outage.id}`,
           removeOnComplete: { age: 86_400 },
           removeOnFail: { age: 86_400 },
         },
