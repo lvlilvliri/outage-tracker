@@ -38,10 +38,20 @@ export class NotificationsProcessor extends WorkerHost {
 
     const text = formatOutageSoon(outage); // «⚡ Черга 3.1: відключення о 20:00 (через 30 хв), до 23:00»
 
+    const notice = await this.prisma.client.sourceNotice.findUnique({
+      where: { id: 1 },
+    });
+
+    const warning = notice?.isEmergency
+      ? '🚨 Екстрені відключення: графіки зараз можуть не діяти\n\n'
+      : '';
+
+    const finalText = warning + text;
+
     await this.sendQueue.addBulk(
       subscriptions.map((s) => ({
         name: 'send',
-        data: { chatId: String(s.user.telegramId), text },
+        data: { chatId: String(s.user.telegramId), text: finalText },
         opts: {
           jobId: `send-${outage.id}-${s.userId}`,
           attempts: 3,
