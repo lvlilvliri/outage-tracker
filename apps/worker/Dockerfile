@@ -9,7 +9,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/worker/package.json ./apps/worker/
 COPY packages/shared/package.json ./packages/shared/
 COPY packages/db/package.json ./packages/db/
-RUN pnpm install --frozen-lockfile --filter "worker..."
+RUN pnpm install --frozen-lockfile --filter "worker..." 
 
 # исходники
 COPY packages/shared ./packages/shared

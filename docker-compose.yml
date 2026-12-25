@@ -21,6 +21,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     profiles:
       - app
     environment:
@@ -37,6 +39,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     profiles:
       - app
     environment:
@@ -81,7 +85,17 @@ services:
         "--maxmemory-policy",
         "noeviction",
       ]
-
+  migrate:
+    build:
+      context: .
+      dockerfile: ./packages/db/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - app
 volumes:
   postgres_data:
   redis_data:
