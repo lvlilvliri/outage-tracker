@@ -7,7 +7,7 @@ dist
 coverage
 *.tsbuildinfo
 generated
-.claude/skills
-.windsurf/skills
+**/.claude/skills
+**/.windsurf/skills
 .agents
 skills-lock.json
