@@ -72,17 +72,17 @@ export class ScheduleService {
       update: { text, isEmergency },
     });
   }
-  async sync(fact: Fact): Promise<string | null> {
+  async sync(fact: Fact): Promise<string> {
     const updatedAt = this.convertDate(fact.update);
 
     const last = await this.prisma.client.scheduleVersion.findFirst({
       orderBy: { sourceUpdatedAt: 'desc' },
-      select: { sourceUpdatedAt: true },
+      select: { sourceUpdatedAt: true, id: true },
     });
 
     if (last && last.sourceUpdatedAt.getTime() === updatedAt.getTime()) {
       this.logger.log('Schedule unchanged');
-      return null;
+      return last.id;
     }
 
     const versionId = await this.prisma.client.$transaction(async (tx) => {

@@ -25,6 +25,6 @@ export class ScheduleProcessor extends WorkerHost {
     const { fact, attention } = await this.parser.getSource();
     await this.schedule.saveNotice(attention);
     const versionId = await this.schedule.sync(fact);
-    if (versionId) await this.notifications.scheduleForVersion(versionId);
+    await this.notifications.scheduleForVersion(versionId);
   }
 }
