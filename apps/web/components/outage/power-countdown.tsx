@@ -32,7 +32,8 @@ function lampFor(minutesLeft: number | null) {
 }
 
 function split(minutes: number) {
-  const s = Math.max(0, Math.floor(minutes * 60));
+  // round, а не floor: минуты дробные, и 21579 с хранится как 21578.9999…
+  const s = Math.max(0, Math.round(minutes * 60));
   return { h: Math.floor(s / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
 }
 

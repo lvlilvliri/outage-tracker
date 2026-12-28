@@ -30,13 +30,19 @@ const SOURCE_URL = "https://github.com/uapowerguardkit/outage-data-ua";
 const REFRESH_MS = 5 * 60 * 1000;
 
 /** null на сервере и при первом рендере — время берём только в браузере. */
-function useNow(intervalMs = 1000) {
+function useNow() {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
-    setNow(new Date());
-    const id = setInterval(() => setNow(new Date()), intervalMs);
-    return () => clearInterval(id);
-  }, [intervalMs]);
+    let id: ReturnType<typeof setTimeout>;
+    // каждый раз целимся в начало следующей секунды: setInterval опаздывает,
+    // сползает к границе секунды и иногда её перескакивает
+    const tick = () => {
+      setNow(new Date());
+      id = setTimeout(tick, 1000 - (Date.now() % 1000) + 20);
+    };
+    tick();
+    return () => clearTimeout(id);
+  }, []);
   return now;
 }
 
