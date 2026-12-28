@@ -9,7 +9,23 @@ permissions:
   packages: write
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter "worker..."
+      - run: pnpm --filter @outage/db exec prisma generate
+        env:
+          DATABASE_URL: postgresql://build:build@localhost:5432/build
+      - run: pnpm --filter @outage/shared --filter @outage/db build
+      - run: pnpm --filter worker test
   build:
+    needs: test
     runs-on: ubuntu-latest
     strategy:
       matrix:
