@@ -5,6 +5,7 @@ import { Job } from 'bullmq';
 import { ParserService } from '../parser/parser.service';
 import { ScheduleService } from './schedule.service';
 import { NotificationsScheduler } from '../notifications/notifications.scheduler';
+import { ScheduleChangesService } from '../notifications/schedule-changes.service';
 
 @Processor(SCHEDULE_QUEUE)
 export class ScheduleProcessor extends WorkerHost {
@@ -14,6 +15,7 @@ export class ScheduleProcessor extends WorkerHost {
     private readonly parser: ParserService,
     private readonly schedule: ScheduleService,
     private readonly notifications: NotificationsScheduler,
+    private readonly scheduleChanges: ScheduleChangesService,
   ) {
     super();
   }
@@ -26,5 +28,6 @@ export class ScheduleProcessor extends WorkerHost {
     await this.schedule.saveNotice(attention);
     const versionId = await this.schedule.sync(fact);
     await this.notifications.scheduleForVersion(versionId);
+    await this.scheduleChanges.notifyChanges(versionId);
   }
 }

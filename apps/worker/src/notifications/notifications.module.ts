@@ -6,6 +6,7 @@ import { NotificationsProcessor } from './notifications.proccesor';
 import { NotificationsScheduler } from './notifications.scheduler';
 import { SendProcessor } from './send.processor';
 import { TelegramModule } from '../telegram/telegram.module';
+import { ScheduleChangesService } from './schedule-changes.service';
 
 @Module({
   imports: [
@@ -17,8 +18,9 @@ import { TelegramModule } from '../telegram/telegram.module';
     NotificationsService,
     NotificationsProcessor,
     NotificationsScheduler,
+    ScheduleChangesService,
     SendProcessor,
   ],
-  exports: [NotificationsScheduler],
+  exports: [NotificationsScheduler, ScheduleChangesService],
 })
 export class NotificationsModule {}
