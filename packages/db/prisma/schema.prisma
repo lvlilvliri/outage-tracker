@@ -14,7 +14,7 @@ model User {
   id                  String   @id @default(cuid())
   telegramId          BigInt   @unique            // id в Telegram не влезает в Int
   notifyBeforeMinutes Int      @default(30)       // за сколько минут предупреждать
-
+  role Role @default( USER)
   subscriptions Subscription[]
 
   createdAt DateTime @default(now())
@@ -63,7 +63,7 @@ model ScheduleVersion {
 
   daySchedules DaySchedule[]
   outages      Outage[]
-}
+} 
 
 // Для отрисовки таблицы: один день одной подочереди в одной версии
 model DaySchedule {
@@ -109,4 +109,9 @@ model Outage {
 enum OutageKind {
   DEFINITE   // no / first / second
   POSSIBLE   // maybe / mfirst / msecond 
+}
+
+enum Role {
+  USER
+  ADMIN
 }

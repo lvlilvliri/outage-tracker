@@ -5,6 +5,6 @@ import { PrismaService } from '../prisma/prisma.service';
 
 @Module({
   controllers: [SubqueuesController],
-  providers: [SubqueuesService, PrismaService],
+  providers: [SubqueuesService],
 })
 export class SubqueuesModule {}

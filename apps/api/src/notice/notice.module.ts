@@ -5,6 +5,6 @@ import { NoticeService } from './notice.service';
 
 @Module({
   controllers: [NoticeController],
-  providers: [NoticeService, PrismaService],
+  providers: [NoticeService],
 })
 export class NoticeModule {}

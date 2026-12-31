@@ -4,6 +4,8 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { JwtService } from '@nestjs/jwt';
+import { setupApp } from '../src/setup-app';
 
 describe('API', () => {
   let app: INestApplication<App>;
@@ -19,12 +21,14 @@ describe('API', () => {
     }).compile();
 
     app = module.createNestApplication();
+    setupApp(app);
     await app.init();
     prisma = app.get(PrismaService, { strict: false });
   });
 
   beforeEach(async () => {
     await prisma.client.scheduleVersion.deleteMany();
+    await prisma.client.user.deleteMany();
     await prisma.client.subQueue.deleteMany();
     await prisma.client.subQueue.create({
       data: { code: 'GPV3.1', name: 'Черга 3.1' },
@@ -103,6 +107,51 @@ describe('API', () => {
       expect(res.body).toEqual({
         notice: { text: 'Екстрені відключення', isEmergency: true },
       });
+    });
+  });
+
+  describe('GET /admin/stats', () => {
+    const tokenFor = (role: 'USER' | 'ADMIN') =>
+      app.get(JwtService, { strict: false }).signAsync({ sub: 'user-1', role });
+
+    it('returns unauthorized if token is missing', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/admin/stats')
+        .expect(401);
+    });
+
+    it('returns stats for an admin', async () => {
+      await prisma.client.user.create({
+        data: {
+          telegramId: 111n,
+          subscriptions: { create: { label: 'Дім', subQueueCode: 'GPV3.1' } },
+        },
+      });
+
+      const res = await request(app.getHttpServer())
+        .get('/admin/stats')
+        .set('Cookie', `access_token=${await tokenFor('ADMIN')}`)
+        .expect(200);
+
+      expect(res.body).toEqual({
+        users: 1,
+        subscriptions: 1,
+        byQueue: [{ code: 'GPV3.1', count: 1 }],
+      });
+    });
+
+    it('returns unauthorized if token is fake', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/admin/stats')
+        .set('Cookie', `access_token=${await tokenFor('ADMIN')}test`)
+        .expect(401);
+    });
+
+    it('returns forbidden if role is USER', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/admin/stats')
+        .set('Cookie', `access_token=${await tokenFor('USER')}`)
+        .expect(403);
     });
   });
 });
