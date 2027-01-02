@@ -34,6 +34,7 @@
     "@outage/db": "workspace:*",
     "@outage/shared": "workspace:*",
     "cookie-parser": "^1.4.7",
+    "jose": "^6.3.2",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"
   },
@@ -47,6 +48,7 @@
     "@types/jest": "^30.0.0",
     "@types/node": "^24.0.0",
     "@types/supertest": "^7.0.0",
+    "cross-env": "^10.1.0",
     "jest": "^30.0.0",
     "oxlint": "^1.58.0",
     "oxlint-tsgolint": "^7.0.2001",

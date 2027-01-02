@@ -26,9 +26,6 @@ export function EmergencyDialog({
       <AlertDialogContent className="eu-dialog" data-variant="emergency">
         <div className="eu-dialog-hazard" aria-hidden="true" />
         <div className="eu-dialog-inner">
-          <span className="eu-dialog-jp" aria-hidden="true">
-            非常事態
-          </span>
           <AlertDialogTitle className="eu-dialog-title">
             Графіки зараз не діють
           </AlertDialogTitle>
