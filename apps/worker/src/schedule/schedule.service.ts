@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Fact, Interval, SlotStatus } from '@outage/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { toOutages } from '../parser/to-outages';
-import { formatInTimeZone, fromZonedTime } from 'date-fns-tz';
+import { formatInTimeZone } from 'date-fns-tz';
 import { Prisma } from '@outage/db';
 import { mergeAdjacent } from '../parser/mergeAdjacent';
 
@@ -10,16 +10,6 @@ import { mergeAdjacent } from '../parser/mergeAdjacent';
 export class ScheduleService {
   private readonly logger = new Logger(ScheduleService.name);
   constructor(private readonly prisma: PrismaService) {}
-
-  convertDate(data: string): Date {
-    const [day, month, year, hours, minutes] = data
-      .split(/[\s.:]+/)
-      .map(Number);
-    return fromZonedTime(
-      new Date(year, month - 1, day, hours, minutes),
-      'Europe/Kyiv',
-    );
-  }
 
   private buildRows(fact: Fact, versionId: string) {
     const daySchedules: Prisma.DayScheduleCreateManyInput[] = [];
@@ -72,9 +62,7 @@ export class ScheduleService {
       update: { text, isEmergency },
     });
   }
-  async sync(fact: Fact): Promise<string> {
-    const updatedAt = this.convertDate(fact.update);
-
+  async sync(fact: Fact, updatedAt: Date): Promise<string> {
     const last = await this.prisma.client.scheduleVersion.findFirst({
       orderBy: { sourceUpdatedAt: 'desc' },
       select: { sourceUpdatedAt: true, id: true },
@@ -101,7 +89,7 @@ export class ScheduleService {
       return version.id;
     });
 
-    this.logger.log(`Saved schedule version ${fact.update}`);
+    this.logger.log(`Saved schedule version ${updatedAt.toISOString()}`);
     return versionId;
   }
 }
