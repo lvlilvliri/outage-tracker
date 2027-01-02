@@ -24,9 +24,9 @@ export class ScheduleProcessor extends WorkerHost {
     this.logger.log(
       `Job ${job.name} #${job.id}, attempt ${job.attemptsMade + 1}`,
     );
-    const { fact, attention } = await this.parser.getSource();
+    const { fact, updatedAt, attention } = await this.parser.getSource();
     await this.schedule.saveNotice(attention);
-    const versionId = await this.schedule.sync(fact);
+    const versionId = await this.schedule.sync(fact, updatedAt);
     await this.notifications.scheduleForVersion(versionId);
     await this.scheduleChanges.notifyChanges(versionId);
   }
